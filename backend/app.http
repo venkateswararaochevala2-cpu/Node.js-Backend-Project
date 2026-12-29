@@ -1,0 +1,76 @@
+@base = http://127.0.0.1:3001/api
+# Set LOAN_APPLICANT_PASSWORD, LOAN_AGENT_PASSWORD and LOAN_ADMIN_PASSWORD
+# in the environment before opening VS Code.
+
+### Create an applicant once
+POST {{base}}/register
+Content-Type: application/json
+
+{"name":"Demo Applicant","email":"applicant@example.test","password":"{{$processEnv LOAN_APPLICANT_PASSWORD}}"}
+
+### Log in as applicant
+# @name applicant
+POST {{base}}/login
+Content-Type: application/json
+
+{"email":"applicant@example.test","password":"{{$processEnv LOAN_APPLICANT_PASSWORD}}"}
+
+### Submit a loan
+# @name loan
+POST {{base}}/applications
+Content-Type: application/json
+Authorization: Bearer {{applicant.response.body.$.jwtToken}}
+
+{"loanType":"Education","phone":"9000000000","amount":60000,"monthlyIncome":25000,"purpose":"Course fees"}
+
+### Set LOAN_ADMIN_PASSWORD in your REST Client environment first
+# @name admin
+POST {{base}}/login
+Content-Type: application/json
+
+{"email":"admin@loan.local","password":"{{$processEnv LOAN_ADMIN_PASSWORD}}"}
+
+### Add an agent once
+POST {{base}}/agents
+Authorization: Bearer {{admin.response.body.$.jwtToken}}
+Content-Type: application/json
+
+{"name":"Demo Agent","email":"agent@example.test","password":"{{$processEnv LOAN_AGENT_PASSWORD}}"}
+
+### List all leads
+GET {{base}}/applications
+Authorization: Bearer {{admin.response.body.$.jwtToken}}
+
+### Look up agents
+# @name agents
+GET {{base}}/agents
+Authorization: Bearer {{admin.response.body.$.jwtToken}}
+
+### Assign to the first listed agent. Check its email before sending.
+PUT {{base}}/applications/{{loan.response.body.$._id}}/assign
+Authorization: Bearer {{admin.response.body.$.jwtToken}}
+Content-Type: application/json
+
+{"agentId":"{{agents.response.body.$[0]._id}}"}
+
+### Log in as the assigned agent
+# @name agent
+POST {{base}}/login
+Content-Type: application/json
+
+{"email":"agent@example.test","password":"{{$processEnv LOAN_AGENT_PASSWORD}}"}
+
+### Inspect assigned application
+GET {{base}}/applications/{{loan.response.body.$._id}}
+Authorization: Bearer {{agent.response.body.$.jwtToken}}
+
+### Update status
+PUT {{base}}/applications/{{loan.response.body.$._id}}/status
+Authorization: Bearer {{agent.response.body.$.jwtToken}}
+Content-Type: application/json
+
+{"status":"Under review"}
+
+### Check progress as applicant
+GET {{base}}/applications
+Authorization: Bearer {{applicant.response.body.$.jwtToken}}
