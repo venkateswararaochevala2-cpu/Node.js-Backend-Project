@@ -95,4 +95,17 @@ const updateStatus = async (request, response) => {
   response.send(application);
 };
 
-module.exports = { submitApplication, getApplications, getApplication, assignAgent, updateStatus };
+const deleteApplication = async (request, response) => {
+  const application = await Application.findByIdAndDelete(request.params.id);
+  if (!application) return response.status(404).send("Application not found");
+  response.send({ message: "Application deleted successfully" });
+};
+
+module.exports = {
+  submitApplication,
+  getApplications,
+  getApplication,
+  assignAgent,
+  updateStatus,
+  deleteApplication,
+};

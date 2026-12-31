@@ -74,3 +74,7 @@ Content-Type: application/json
 ### Check progress as applicant
 GET {{base}}/applications
 Authorization: Bearer {{applicant.response.body.$.jwtToken}}
+
+### Permanently delete the demo loan as admin
+DELETE {{base}}/applications/{{loan.response.body.$._id}}
+Authorization: Bearer {{admin.response.body.$.jwtToken}}

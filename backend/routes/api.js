@@ -11,6 +11,7 @@ const {
   getApplication,
   assignAgent,
   updateStatus,
+  deleteApplication,
 } = require("../controllers/applicationController");
 const { authenticateToken, authorizeRoles } = require("../middleware/auth");
 
@@ -28,5 +29,6 @@ router.get("/applications", getApplications);
 router.get("/applications/:id", getApplication);
 router.put("/applications/:id/assign", authorizeRoles("admin"), assignAgent);
 router.put("/applications/:id/status", authorizeRoles("agent"), updateStatus);
+router.delete("/applications/:id", authorizeRoles("admin"), deleteApplication);
 
 module.exports = router;

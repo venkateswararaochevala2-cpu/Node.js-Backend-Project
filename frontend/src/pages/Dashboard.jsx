@@ -80,6 +80,22 @@ export default function Dashboard({ role }) {
     }
   };
 
+  const remove = async (id) => {
+    if (!window.confirm("Permanently delete this application?")) return;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const result = await api("/applications/" + id, "DELETE");
+      setMessage(result.message);
+      await load();
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <main>
       <div className="heading">
@@ -128,6 +144,7 @@ export default function Dashboard({ role }) {
           busy={busy}
           onClose={() => setDetails(null)}
           onSave={save}
+          onDelete={remove}
         />
       )}
       <ApplicationList applications={applications} role={role} busy={busy} onView={openDetails} />

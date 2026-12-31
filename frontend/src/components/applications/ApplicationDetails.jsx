@@ -5,7 +5,15 @@ import UpdateStatusForm from "../forms/UpdateStatusForm";
 
 const isClosed = (item) => ["Approved", "Rejected"].includes(item.status);
 
-export default function ApplicationDetails({ details, agents, role, busy, onClose, onSave }) {
+export default function ApplicationDetails({
+  details,
+  agents,
+  role,
+  busy,
+  onClose,
+  onSave,
+  onDelete,
+}) {
   return (
     <section className="panel">
       <div className="heading">
@@ -55,6 +63,18 @@ export default function ApplicationDetails({ details, agents, role, busy, onClos
         />
       )}
       {!isClosed(details) && role === "agent" && <UpdateStatusForm busy={busy} onSave={onSave} />}
+      {role === "admin" && (
+        <div className="actions danger-row">
+          <button
+            type="button"
+            className="danger"
+            disabled={busy}
+            onClick={() => onDelete(details._id)}
+          >
+            Delete application
+          </button>
+        </div>
+      )}
     </section>
   );
 }

@@ -166,6 +166,14 @@ button:disabled {
   opacity: 0.55;
   cursor: wait;
 }
+.danger {
+  background: #a72f2c;
+}
+.danger-row {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #e0e9eb;
+}
 .light {
   background: #e7f1f1;
   color: #174d53;

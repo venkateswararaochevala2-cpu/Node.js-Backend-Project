@@ -11,7 +11,7 @@ Loan Desk lets applicants submit loan requests, admins assign them to agents, an
 | Dashboard | Applications visible | Actions |
 | --- | --- | --- |
 | Applicant (`user`) | Only their own | Submit a request, view the assigned agent and track progress |
-| Admin (`admin`) | All applications | Create agent accounts, inspect applications and assign or reassign open requests |
+| Admin (`admin`) | All applications | Create agent accounts, inspect applications, assign or reassign open requests and delete applications |
 | Agent (`agent`) | Only applications currently assigned to them | Review applicant details and update the status of open requests |
 
 Public registration always creates an applicant. Admins create agents through the dashboard. A setup script creates the first admin.
@@ -111,6 +111,7 @@ Tokens expire in two hours. React stores the current session in the browser tab'
 | GET | `/applications/:id` | All roles | Returns one permitted application with applicant details |
 | PUT | `/applications/:id/assign` | Admin | Send `{"agentId":"<agent-id>"}` |
 | PUT | `/applications/:id/status` | Assigned agent | Send `{"status":"Under review"}` |
+| DELETE | `/applications/:id` | Admin | Permanently deletes an application of any status and returns `{"message":"Application deleted successfully"}` |
 
 ### Example submission
 
@@ -130,7 +131,7 @@ A successful request returns **201 Created** with the saved application. Use its
 
 | HTTP status | Meaning in Loan Desk |
 | --- | --- |
-| 200 | Login, read or update succeeded |
+| 200 | Login, read, update or deletion succeeded |
 | 201 | Account or application created |
 | 400 | Invalid input, malformed JSON or invalid ID |
 | 401 | Invalid credentials or missing, expired or invalid token |
@@ -218,7 +219,7 @@ When an agent opens the dashboard, [Dashboard.jsx](frontend/src/pages/Dashboard.
 npm test
 ```
 
-The [integration suite](backend/test/api.test.js) starts its own HTTP server. It checks role restrictions, input validation, applicant privacy, agent assignment, reassignment and closed applications.
+The [integration suite](backend/test/api.test.js) starts its own HTTP server. It checks role restrictions, input validation, applicant privacy, agent assignment, reassignment, closed applications and admin-only deletion.
 
 **Atlas access is required.** Tests create a randomly named `loan_test_*` database and drop that test database during cleanup. Use a development cluster with permission to create and remove these databases. The test suite keeps its records separate from `loan_management`.
 

@@ -120,4 +120,20 @@ test("Loan application workflow", async (t) => {
       assert.equal((await send("GET", path, 200, user)).status, "Approved");
     },
   );
+
+  await t.test("Only admins can delete applications, including closed applications", async () => {
+    await send("DELETE", path, 401);
+    await send("DELETE", path, 403, user);
+    await send("DELETE", path, 403, sam);
+    await send("DELETE", "/applications/invalid-id", 400, admin);
+    const result = await send("DELETE", path, 200, admin);
+    assert.equal(result.message, "Application deleted successfully");
+    for (const token of [admin, user, sam]) {
+      await send("GET", path, 404, token);
+      assert.deepEqual(await send("GET", "/applications", 200, token), []);
+    }
+    await send("DELETE", path, 404, admin);
+    const open = await send("POST", "/applications", 201, user, loan);
+    await send("DELETE", "/applications/" + open._id, 200, admin);
+  });
 });
